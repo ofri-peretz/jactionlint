@@ -327,6 +327,9 @@ func (c *LocalReusableWorkflowCache) failure(key string) (reusableFailure, bool)
 }
 
 func (c *LocalReusableWorkflowCache) writeFailure(key string, f reusableFailure) {
+	if c.proj == nil {
+		return // The null cache never hits, and its cache map is nil
+	}
 	c.mu.Lock()
 	if c.failures == nil {
 		c.failures = map[string]reusableFailure{}
@@ -337,6 +340,9 @@ func (c *LocalReusableWorkflowCache) writeFailure(key string, f reusableFailure)
 }
 
 func (c *LocalReusableWorkflowCache) writeCache(key string, val *ReusableWorkflowMetadata) {
+	if c.proj == nil {
+		return // The null cache never hits, and its cache map is nil
+	}
 	c.mu.Lock()
 	c.cache[key] = val
 	c.mu.Unlock()

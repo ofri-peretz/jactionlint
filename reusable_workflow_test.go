@@ -937,6 +937,19 @@ func TestReusableWorkflowNullCache(t *testing.T) {
 	}
 }
 
+func TestReusableWorkflowNullCacheWrites(t *testing.T) {
+	// A file outside any project gets the null cache. Recording an invalid call or a failure into it
+	// must not panic on the nil map.
+	c := newNullLocalReusableWorkflowCache(io.Discard)
+	c.writeCache("a.yml", nil)
+	c.writeFailure("a.yml", reusableFailure{parse: "invalid"})
+
+	m, err := c.FindMetadata("./a.yml")
+	if m != nil || err != nil {
+		t.Errorf("null cache must never hit: %v, %v", m, err)
+	}
+}
+
 func TestReusableWorkflowCacheFactory(t *testing.T) {
 	cwd := filepath.Join("path", "to", "project1")
 	f := NewLocalReusableWorkflowCacheFactory(cwd, nil)
